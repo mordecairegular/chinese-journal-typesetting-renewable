@@ -1,0 +1,44 @@
+{
+  "artifacts": {
+    "source_sha256": "d5fd20e081e5a152ac41c4e0111055d73171e91d42603eb49eefbb7a7cf2f876",
+    "output_sha256": "d0cd767d8a8fb6aeadb5bae3bc806d264ad53008ceb773ad7ffed5fa9d458bdd",
+    "render_sha256": "2d8ccf4d1acdd1af2bc363fe3b18026208031266ad660c5c8bc94f244b12fc89"
+  },
+  "page_count": 1,
+  "checks": {
+    "structure": {
+      "run": "826d53d5072ee7efe88e4f63cf770b17e8d148eeb954a31292f795992f14fb8f",
+      "status": "pass",
+      "evidence": "合成审计记录 A1：结构和对象关联核对通过。"
+    },
+    "content_fidelity": {
+      "run": "826d53d5072ee7efe88e4f63cf770b17e8d148eeb954a31292f795992f14fb8f",
+      "status": "pass",
+      "evidence": "合成校对记录 A2：逐段、逐数、逐对象比对通过。"
+    }
+  },
+  "pages": [
+    {
+      "page": 1,
+      "finding": {
+        "run": "826d53d5072ee7efe88e4f63cf770b17e8d148eeb954a31292f795992f14fb8f",
+        "status": "pass",
+        "evidence": "合成页审记录 P1：已逐页查看题注、图边界和页末。"
+      }
+    }
+  ],
+  "rules": {
+    "BODY-SIZE": {
+      "run": "826d53d5072ee7efe88e4f63cf770b17e8d148eeb954a31292f795992f14fb8f",
+      "status": "pass",
+      "evidence": "合成审计记录 R1：正文各段字号及直接格式检查通过。"
+    },
+    "AUTHOR-EMAIL": {
+      "run": "826d53d5072ee7efe88e4f63cf770b17e8d148eeb954a31292f795992f14fb8f",
+      "status": "source_pending",
+      "evidence": "作者尚未提供通信邮箱，交付清单列为待补。",
+      "source_evidence": "合成原稿 S1：署名页没有通信邮箱。",
+      "output_evidence": "合成样稿 P1 与待补单 T1：保留原稿状态并登记。"
+    }
+  }
+}

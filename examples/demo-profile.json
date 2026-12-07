@@ -1,0 +1,20 @@
+{
+  "journal": "合成示例刊（演示用）",
+  "article_type": "研究论文",
+  "editorial_stage": "初投",
+  "variant": "署名全文",
+  "requirements": [
+    {
+      "id": "BODY-SIZE",
+      "kind": "format",
+      "requirement": "正文五号字。",
+      "source": "合成须知 §1（演示用）"
+    },
+    {
+      "id": "AUTHOR-EMAIL",
+      "kind": "author_input",
+      "requirement": "作者确认的通信邮箱。",
+      "source": "合成须知 §2（演示用）"
+    }
+  ]
+}

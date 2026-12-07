@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文期刊排版"
+  short_description: "按投稿阶段核对中文期刊要求、保护稿件内容并逐页验收排版成果"
+  default_prompt: "请用 $chinese-journal-typesetting 按目标期刊排版这份已有稿件，并说明本版本可用于什么阶段。"
