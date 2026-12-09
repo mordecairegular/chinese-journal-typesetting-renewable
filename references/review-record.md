@@ -16,4 +16,6 @@
 | blocked | 存在失败、未查、缺页证据，或投稿版仍缺必填材料。可提供诊断材料并标明限制。 |
 | invalid_record | 输入记录结构无效、引用了过期核验或数据字段冲突。修正数据或重新核验后再作判定。 |
 
+对已登记期刊，生成 run key 和给出结论均可追加 `--journal <期刊ID>`。实际交稿优先使用此参数，例如 `python scripts/evaluate_review.py profile.json review.json --mode submission --journal tynxb --files source.docx output.docx proof.pdf`。程序核对所选刊与规则表中的 `journal` 是否指向同一登记项；跨刊规则表需要纠正后重新取证。同刊规则表的条款、专刊编译器的本次 QA 报告和实际页图仍按指南审核。
+
 同一文稿不同交付件各自建记录。对于局部中间稿，明确标“局部审阅”并限定输入或记录范围。要给整稿出具上述状态，页审覆盖必须对应整份渲染成品。

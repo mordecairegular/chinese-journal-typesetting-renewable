@@ -1,0 +1,12 @@
+{
+  "id": "renewable-energy",
+  "title": "可再生能源",
+  "aliases": [
+    "ISSN 1671-5292",
+    "1671-5292",
+    "CN 21-1469/TK"
+  ],
+  "guide": "guide.md",
+  "integration": "external-compiler",
+  "validation": "documented"
+}

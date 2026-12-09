@@ -1,0 +1,22 @@
+name: Journal skill checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  registry-and-regressions:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Validate journal registry
+        run: python scripts/resolve_journal.py --check
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v

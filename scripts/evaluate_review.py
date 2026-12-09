@@ -175,12 +175,28 @@ def evaluate(profile, review, mode, files=None):
             "author_pending": pending, "basis": basis}
 
 
+def verify_journal(requested, profile_journal):
+    """Verify an explicit target without changing the already-bound profile text."""
+    from resolve_journal import discover, lookup_key
+
+    _, index = discover()
+    target = index.get(lookup_key(requested))
+    require(target is not None, f"Unregistered --journal: {requested!r}")
+    actual = index.get(lookup_key(profile_journal))
+    require(actual is not None, f"Unregistered profile.journal: {profile_journal!r}")
+    require(target["id"] == actual["id"],
+            f"Journal mismatch: --journal resolves to {target['id']!r}, "
+            f"profile.journal to {actual['id']!r}.")
+    return target["id"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("profile", help="Resolved, source-identified journal requirements JSON.")
     parser.add_argument("review", help="Review JSON. --run-key needs artifacts and the measured page_count.")
     parser.add_argument("--files", nargs=3, metavar=("SOURCE", "OUTPUT", "PDF"),
                         help="Verify SHA-256 against these files. Required for a submission candidate.")
+    parser.add_argument("--journal", help="Check that this registered title, alias or ID matches profile.journal.")
     operation = parser.add_mutually_exclusive_group(required=True)
     operation.add_argument("--mode", choices=("draft", "submission"))
     operation.add_argument("--run-key", action="store_true",
@@ -190,6 +206,7 @@ def main():
         profile = read_json(args.profile)
         review = read_json(args.review)
         validate_profile(profile)
+        journal_id = verify_journal(args.journal, profile["journal"]) if args.journal is not None else None
         require(isinstance(review, dict) and {"artifacts", "page_count"} <= review.keys(),
                 "Expected review.artifacts and review.page_count.")
         if args.run_key:
@@ -199,6 +216,8 @@ def main():
                 result["file_hashes_verified"] = True
         else:
             result = evaluate(profile, review, args.mode, args.files)
+        if journal_id is not None:
+            result["journal_id"] = journal_id
         exit_code = int(result.get("state") == "blocked")
     except (OSError, ValueError, UnicodeError) as error:
         result = {"state": "invalid_record", "error": str(error)}

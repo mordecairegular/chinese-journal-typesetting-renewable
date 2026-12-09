@@ -1,0 +1,12 @@
+{
+  "id": "tynxb",
+  "title": "太阳能学报",
+  "aliases": [
+    "Acta Energiae Solaris Sinica",
+    "ISSN 0254-0096",
+    "0254-0096"
+  ],
+  "guide": "guide.md",
+  "integration": "external-compiler",
+  "validation": "documented"
+}
