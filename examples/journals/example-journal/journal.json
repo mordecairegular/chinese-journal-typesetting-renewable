@@ -1,0 +1,8 @@
+{
+  "id": "example-journal",
+  "title": "合成示例学报",
+  "aliases": [],
+  "guide": "guide.md",
+  "integration": "editorial-rules",
+  "validation": "documented"
+}

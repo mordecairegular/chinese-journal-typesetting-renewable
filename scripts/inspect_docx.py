@@ -5,6 +5,7 @@ import collections
 import hashlib
 import json
 import posixpath
+import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -24,6 +25,14 @@ PREFIX.update({"urn:schemas-microsoft-com:vml": "v",
                "http://schemas.openxmlformats.org/markup-compatibility/2006": "mc"})
 REL_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
 STORIES = {"header", "footer", "footnotes", "endnotes", "comments", "glossaryDocument"}
+SOURCE_MARKERS = re.compile(
+    r"(?P<template_marker>\{\{[^{}\r\n]+\}\})"
+    r"|(?P<display_math>(?<!\\)\$\$(?:[^$\r\n]*\$\$)?)"
+    r"|(?P<inline_math>(?<![\\$])\$(?![\s$])[^$\r\n]{1,140}?(?<![\s\\])\$(?![\d$]|\.\d))"
+    r"|(?P<tex_command>\\(?:frac|dfrac|tfrac|sqrt|sigma|alpha|beta|gamma|theta|lambda|mu|sum|"
+    r"mathrm|mathbf|begin|end)(?![A-Za-z])|\\[()\[\]])"
+    r"|(?P<braced_script>[_^]\{[^{}\r\n]+\})"
+)
 
 
 def name(qname):
@@ -92,6 +101,43 @@ def text_signature(nodes):
         elif tag in {"w:tab", "w:br", "w:cr", "w:noBreakHyphen", "w:softHyphen", "w:sym"}:
             pieces.append([tag, sorted(attrs(node).items())])
     return pieces
+
+
+def source_review(root, para_for_node):
+    """Collect candidates in visible paragraph text without changing the historical inventory."""
+    paragraphs = {}
+
+    def collect(node):
+        tag = name(node.tag)
+        if tag in {"w:del", "w:moveFrom", "w:delText", "w:instrText", "w:delInstrText"}:
+            return
+        if tag == "mc:AlternateContent":
+            # The inventory includes both branches, but scanning both would duplicate excerpts.
+            for branch in node:
+                if name(branch.tag) in {"mc:Choice", "mc:Fallback"}:
+                    collect(branch)
+                    break
+            return
+        if tag in {"w:t", "m:t", "w:tab", "w:br", "w:cr", "w:noBreakHyphen", "w:softHyphen"}:
+            paragraph = para_for_node.get(node)
+            if paragraph is not None:
+                value = (node.text or "") if tag in {"w:t", "m:t"} else "\n"
+                paragraphs.setdefault(paragraph, []).append(value)
+            return
+        for child in node:
+            collect(child)
+
+    collect(root)
+    count, examples = 0, []
+    for paragraph, pieces in sorted(paragraphs.items()):
+        text = "".join(pieces)
+        for match in SOURCE_MARKERS.finditer(text):
+            count += 1
+            if len(examples) < 20:
+                start = match.start()
+                examples.append({"paragraph": paragraph, "character": start + 1, "kind": match.lastgroup,
+                                 "snippet": text[max(0, start - 20):min(match.end(), start + 60) + 20]})
+    return {"candidate_count": count, "examples": examples}
 
 
 def math_tokens(node):
@@ -195,7 +241,7 @@ def read_story(archive, part):
     return {"paragraph_sha256_in_order": rows, "word_text_characters_including_deleted": text_chars,
             "images_in_xml_order": images, "equations_in_xml_order": equations,
             "table_structure_sha256_in_order": tables, "object_counts": obj_counts, "field_instructions_sha256": fingerprint(field_tokens),
-            "sections_in_xml_order": sections}, ids
+            "sections_in_xml_order": sections, "source_review": source_review(root, para_for_node)}, ids
 
 
 def section_record(node, ids):
@@ -252,6 +298,10 @@ def inspect(path):
                 "interpretation": [
                     "Paragraph positions are 1-based XML order within each part, not print order or page numbers.",
                     "Paragraph hashes exclude math, field instructions and formatting. Deleted text is distinguished.",
+                    "Source review is heuristic. It scans joined visible Word and math text in each paragraph "
+                    "for common TeX and template markers, including tables and the first compatibility branch. "
+                    "Character offsets are 1-based within that text. At most 20 examples per part are shown. "
+                    "Code and currency can be legitimate; review candidates in context. Zero hits is not proof.",
                     "Equation hashes preserve supported OMML order and parameters while ignoring run typography.",
                     "Image digests describe embedded bytes; match each to its intended caption and rendered page.",
                     "Header/footer references are explicit. Missing variants may inherit from preceding sections.",
